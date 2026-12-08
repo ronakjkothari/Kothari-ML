@@ -1,0 +1,45 @@
+[project]
+name = "kothari-ml"
+version = "0.1.0"
+description = "Machine learning algorithms written from scratch in NumPy, with applied teaching notebooks."
+readme = "README.md"
+authors = [{ name = "Ronak Kothari" }]
+requires-python = ">=3.13"
+dependencies = [
+    "matplotlib>=3.11.2",
+    "numpy>=2.5.5",
+    "pandas>=3.1.2",
+]
+
+[build-system]
+requires = ["uv_build>=0.11.32"]
+build-backend = "uv_build"
+
+# scikit-learn is a dev dependency on purpose: the package never imports it.
+# Only the tests use it, to check our answers against a trusted library.
+[dependency-groups]
+dev = [
+    "jupyter>=1.1.1",
+    "nbmake>=1.5.5",
+    "pytest>=9.2.0",
+    "ruff>=0.17.6",
+    "scikit-learn>=1.9.1",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 88
+
+[tool.ruff.lint]
+# E, F: errors. I: import order. B: likely bugs.
+# D: docstrings are present. ANN: type hints are present.
+select = ["E", "F", "I", "B", "D", "ANN"]
+
+[tool.ruff.lint.pydocstyle]
+convention = "numpy"
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["D", "ANN"]
+"examples/**" = ["D", "ANN", "E501"]
