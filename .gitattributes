@@ -1,0 +1,3 @@
+# Keep data files byte-for-byte identical on every operating system,
+# so the checksum in data/README.md always matches.
+*.csv -text

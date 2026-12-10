@@ -1,13 +1,61 @@
 # Kothari-ML
 
-Machine learning algorithms written from scratch in NumPy, with notebooks that
-apply each one to a real question. Final project for CMOR 438 at Rice University.
+Machine learning algorithms written from scratch in NumPy and applied to credit
+card default risk. Final project for CMOR 438 at Rice University.
 
 **Status:** in progress.
 
 ## Goals
 
-<!-- Write this yourself, in 3 to 5 sentences. -->
+I have been fascinated by risk for as long as I can remember, well before I
+ever applied it to finance. It is one of the most misunderstood concepts out
+there in my personal opinion. Some people use it as a tool and others see it as a weapon, and they are both right in their own way. A little risk can take you places you could never
+reach on your own, while too much of it can make you fall farther and faster
+than you ever expected. I have watched my own plans go exactly the way I wanted
+them to, and I have watched them crash and burn, which is why I am always
+conscious of what I am putting on the line whenever I make a decision.
+
+Finance, the field I have chosen to pursue, turns risk into something far more
+numeric. It drives everything from how a company is valued to whether a single
+applicant gets approved. During my internship on Microsoft's FP&A team, I saw
+firsthand that even a company many people consider low risk makes large,
+deliberate bets, and that how those bets are managed matters just as much as the
+bets themselves.
+
+In my opinion, the most down-to-earth and measurable form of risk is consumer
+lending. Many people depend on a credit card to support themselves and their
+families, and the lender has to keep offering that service while still making
+money when some cardholders simply do not pay. This project uses the Default of
+Credit Card Clients dataset, which covers 30,000 cardholders in Taiwan, to
+uncover the patterns that separate reliable borrowers from risky ones. My hope
+is that those patterns can help a lender extend credit to more of the people
+who deserve it while putting less of its capital behind high-risk accounts.
+
+I built this with two readers in mind: a risk-management team within a bank's
+lending division, and a startup trying to bring lending to a town that does not
+have it yet. Both depend on knowing which questions to ask prospective
+cardholders, and more information is always better. The notebooks work through
+the questions I care about most:
+
+- How much will a cardholder pay next month?
+- Which cardholders are most likely to default?
+- Do more flexible models catch risk that a simple linear model misses?
+- What kinds of cardholders does a lender have, and how risky is each group?
+- Which accounts behave unusually?
+
+I wrote every algorithm in this package myself, using only NumPy. Building a model from the ground up and fixing bugs as they
+come up builds trust, because I have lifted the hood and can see exactly how it
+works and adjust the parts that do not work well. That is something I cannot do
+with a library. scikit-learn appears only in the tests, where it serves as a
+trusted answer key for my implementations. Building the models this way also
+lets my knowledge grow in machine learning and in risk management at the same
+time.
+
+By the end of this project, I want to understand the card lending space far
+better than I do today, including the different customer segments and the level
+of risk attached to each one. Just as importantly, I want to be able to answer
+those questions, along with the ones I have not thought of yet, using code that
+I built myself.
 
 ## Installation
 
@@ -46,14 +94,16 @@ uv run jupyter lab examples
 
 ## Notebook-to-algorithm map
 
-| Notebook | Algorithms | Dataset | Status |
+Every notebook uses the same credit card dataset and answers one question about it.
+
+| Notebook | Question | Algorithms | Status |
 |---|---|---|---|
-| 01 | Linear regression | Bike Sharing (daily) | Planned |
-| 02 | Logistic regression, KNN, neural network | Credit card default | Planned |
-| 03 | Classification tree, random forest | Credit card default | Planned |
-| 04 | Regression tree, gradient boosting | Bike Sharing (hourly) | Planned |
-| 05 | PCA, k-means | Wholesale customers | Planned |
-| 06 | DBSCAN | USGS earthquakes | Planned |
+| 00 | What is in the data, and what can it answer? | None (data audit) | Planned |
+| 01 | How much will a cardholder pay next month? | Linear regression, regression tree, gradient boosting | Planned |
+| 02 | Which cardholders are most likely to default? | Logistic regression, KNN | Planned |
+| 03 | Do nonlinear models catch risk the linear model misses? | Classification tree, random forest, neural network | Planned |
+| 04 | What kinds of cardholders does the bank have? | PCA, k-means | Planned |
+| 05 | Which accounts behave unusually? | DBSCAN | Planned |
 
 ## Data sources and licenses
 
