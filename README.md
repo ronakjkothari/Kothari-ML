@@ -112,7 +112,3 @@ See [data/README.md](data/README.md).
 ## Known limitations
 
 To be written as each algorithm is finished.
-
-## AI usage
-
-See [AI_USAGE.md](AI_USAGE.md).
