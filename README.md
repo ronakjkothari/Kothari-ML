@@ -3,7 +3,8 @@
 Machine learning algorithms written from scratch in NumPy and applied to credit
 card default risk. Final project for CMOR 438 at Rice University.
 
-**Status:** in progress.
+**Status:** complete. Ten algorithms in `src/kothari_ml`, 168 tests, and six
+executed notebooks in `examples/`.
 
 ## Goals
 
@@ -74,41 +75,103 @@ uv run ruff check .
 uv run ruff format --check .
 ```
 
-## Open the examples
+## Open and run the examples
+
+The notebooks are saved with their outputs, so they can be read directly on
+GitHub. To run them yourself:
 
 ```
 uv run jupyter lab examples
 ```
 
+Then open a notebook and choose **Run > Run All Cells**. Every notebook loads
+the data from `data/Credit_Card_Default.csv`, so no download is needed. To
+execute all six from the command line, the same check CI runs:
+
+```
+uv run pytest --nbmake examples
+```
+
+The full set takes about four minutes on a laptop.
+
 ## Package organization
 
-| Subpackage | Contents |
+Every model follows the same pattern: settings go in the constructor, `fit`
+learns from data and stores what it learned in attributes ending in `_`, and
+`predict`, `predict_proba` or `transform` use those attributes. Inputs are
+checked at every boundary, and using a model before `fit` raises
+`NotFittedError`. Every random step takes a `random_state` seed.
+
+| Module | Contents |
 |---|---|
-| `kothari_ml.linear_models` | Linear regression, logistic regression |
-| `kothari_ml.neural_networks` | Feed-forward neural network |
-| `kothari_ml.neighbors` | K-nearest neighbors |
-| `kothari_ml.trees` | Classification and regression trees |
-| `kothari_ml.ensembles` | Random forest, gradient boosting |
-| `kothari_ml.decomposition` | PCA |
-| `kothari_ml.clustering` | K-means, DBSCAN |
+| `kothari_ml.linear_models` | `LinearRegression` (normal equation or gradient descent), `LogisticRegression` |
+| `kothari_ml.neural_networks` | `MLPClassifier` (ReLU hidden layers, backpropagation, momentum) |
+| `kothari_ml.neighbors` | `KNeighborsClassifier`, `KNeighborsRegressor` |
+| `kothari_ml.trees` | `DecisionTreeClassifier` (Gini or entropy), `DecisionTreeRegressor` |
+| `kothari_ml.ensembles` | `RandomForestClassifier`, `GradientBoostingRegressor` |
+| `kothari_ml.decomposition` | `PCA` |
+| `kothari_ml.clustering` | `KMeans` (k-means++), `DBSCAN` |
+| `kothari_ml.preprocessing` | `StandardScaler` |
+| `kothari_ml.model_selection` | `train_test_split` (optionally stratified), `k_fold_indices` |
+| `kothari_ml.metrics` | Regression, classification and clustering metrics, including `roc_auc_score`, `roc_curve` and `silhouette_score` |
+| `kothari_ml.data` | `load_credit_default` and `prepare_features`, the shared cleaning used by every notebook |
+
+See [src/kothari_ml/README.md](src/kothari_ml/README.md) for a short guide to
+each module. Every class's docstring states its objective and algorithm.
 
 ## Notebook-to-algorithm map
 
 Every notebook uses the same credit card dataset and answers one question about it.
 
-| Notebook | Question | Algorithms | Status |
+| Notebook | Question | Algorithms | Main finding |
 |---|---|---|---|
-| 00 | What is in the data, and what can it answer? | None (data audit) | Planned |
-| 01 | How much will a cardholder pay next month? | Linear regression, regression tree, gradient boosting | Planned |
-| 02 | Which cardholders are most likely to default? | Logistic regression, KNN | Planned |
-| 03 | Do nonlinear models catch risk the linear model misses? | Classification tree, random forest, neural network | Planned |
-| 04 | What kinds of cardholders does the bank have? | PCA, k-means | Planned |
-| 05 | Which accounts behave unusually? | DBSCAN | Planned |
+| [00](examples/00_data_audit.ipynb) | What is in the data, and what can it answer? | None (data audit) | September repayment status is the strongest signal; 22% of cardholders default |
+| [01](examples/01_payment_forecasting.ipynb) | How much will a cardholder pay next month? | Linear regression, regression tree, gradient boosting | Boosting explains about 90% of the variation in log payments, versus 74% for a straight line |
+| [02](examples/02_default_linear_and_knn.ipynb) | Which cardholders are most likely to default? | Logistic regression, KNN | Test ROC AUC of 0.76 and 0.77; logistic regression flags young cardholders' good customers more often |
+| [03](examples/03_default_nonlinear_models.ipynb) | Do nonlinear models catch risk the linear model misses? | Classification tree, random forest, neural network | The random forest reaches a test ROC AUC of 0.79, a real but modest gain |
+| [04](examples/04_customer_segments_pca_kmeans.ipynb) | What kinds of cardholders does the bank have? | PCA, k-means | Four stable segments; one defaults at 57% without default ever being used to find it |
+| [05](examples/05_unusual_accounts_dbscan.ipynb) | Which accounts behave unusually? | DBSCAN | 1.7% of accounts are flagged, and they default at more than twice the portfolio rate |
 
 ## Data sources and licenses
 
-See [data/README.md](data/README.md).
+All notebooks use the **Default of Credit Card Clients** dataset (Yeh, 2009)
+from the [UCI Machine Learning Repository](https://archive.ics.uci.edu/dataset/350/default+of+credit+card+clients),
+released under the Creative Commons Attribution 4.0 license. A CSV copy is
+included in `data/`, so the project runs without downloading anything.
+[data/README.md](data/README.md) has the citation, the steps to rebuild the CSV
+from the original Excel file, a checksum, the full data dictionary, and the
+data-quality issues found.
 
 ## Known limitations
 
-To be written as each algorithm is finished.
+**Data**
+
+- The data covers six months of 2005 from cardholders in Taiwan. The models
+  describe this sample and should not be applied to today's borrowers without
+  new data.
+- The repayment codes -2 and 0 appear in most accounts but are not defined by
+  the source, so the models treat them as plain numbers.
+- There is no income, employment or other-debt information, which real credit
+  models rely on heavily.
+
+**Models**
+
+- Everything is written for clarity first. The trees grow node by node in
+  Python, KNN and DBSCAN compare every pair of points, and none of the models
+  use parallel processing, so they are much slower than library versions on
+  large data.
+- `LogisticRegression` and `MLPClassifier` handle two classes (0 and 1) only.
+  `GradientBoostingRegressor` supports squared error only, and there is no
+  random forest regressor.
+- `DBSCAN` has no `predict`, so scoring a new account means refitting.
+- Tree tie-breaking can differ from scikit-learn when two splits are exactly
+  equally good, so deep trees can differ slightly while scoring the same.
+
+**Use**
+
+- Sex, marital status and age are never model inputs; they are used only to
+  audit error rates by group. The audits in notebooks 02 and 03 still find that
+  logistic regression wrongly flags young cardholders more often, so any real
+  use would need ongoing monitoring.
+- Nothing in this project should be used to approve or deny a real person's
+  credit.
