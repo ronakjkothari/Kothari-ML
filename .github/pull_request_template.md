@@ -4,10 +4,6 @@
 
 <!-- Paste the output of: uv run pytest -->
 
-## AI assistance
-
-<!-- What did I ask for, and what did I check or change? -->
-
 ## Self-review
 
 - [ ] I read every line of the diff and can explain it
